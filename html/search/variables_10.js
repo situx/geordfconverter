@@ -1,7 +1,8 @@
 var searchData=
 [
-  ['rectangularpolyconicprojection_0',['RectangularPolyconicProjection',['../a00038.html#a8f7db608770c65c105408cc53b569a66',1,'geordfconverter::vocab::GEOCRS::GEOCRS']]],
-  ['refnotfound_1',['refnotfound',['../a00026.html#a9ae8503e35f4c07fadb4a42ebb0b8f15',1,'geordfconverter::bibtextordf::BibTexToRDF']]],
-  ['required_2',['required',['../a00020.html#ae81948490ddf54e80a22593640178350',1,'geordfconverter::rdfconverter']]],
-  ['robinsonprojection_3',['RobinsonProjection',['../a00038.html#ad52431c69c202c46ebf4acf19ca02fe4',1,'geordfconverter::vocab::GEOCRS::GEOCRS']]]
+  ['scope_0',['scope',['../a00019.html#a8c79e4f28b6828e99b67b6d4fbad228b',1,'geordfconverter::convertcrs']]],
+  ['sf_1',['SF',['../a00020.html#a8a80f847c6adfd9a737b20ec3fdb803a',1,'geordfconverter::rdfconverter']]],
+  ['sort_5fkeys_2',['sort_keys',['../a00020.html#a36bb54e5ac7884da695062ef35a50f93',1,'geordfconverter::rdfconverter']]],
+  ['spheroids_3',['spheroids',['../a00019.html#a25982c8c3d22243c737afc96b241ecc2',1,'geordfconverter::convertcrs']]],
+  ['subrend_4',['subrend',['../a00020.html#a314a6ffc62904b4b1a8a8c91b3f6e5de',1,'geordfconverter::rdfconverter']]]
 ];

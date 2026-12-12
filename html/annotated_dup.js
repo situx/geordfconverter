@@ -15,5 +15,6 @@ var annotated_dup =
           [ "GEOCRS", "a00038.html", "a00038" ]
         ] ]
       ] ]
-    ] ]
+    ] ],
+    [ "DefinedNamespace", "a00058.html", null ]
 ];
