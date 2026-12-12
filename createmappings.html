@@ -621,6 +621,11 @@
             <input type="text" id="id-column" placeholder="fid" />
             <p class="hint">Column used as unique identifier. Leave empty for auto-detection.</p>
           </div>
+          <div class="field">
+            <label for="crs-epsg">CRS (EPSG code)</label>
+            <input type="text" id="crs-epsg" placeholder="4326" inputmode="numeric" />
+            <p class="hint">EPSG code of the source geometries, e.g. <code>4326</code> (WGS 84) or <code>25832</code>. Stored as <code>crs</code> / <code>epsg</code> in the mapping.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -1716,6 +1721,12 @@ SELECT DISTINCT ?item ?itemLabel WHERE {
       if (namespace) mapping.namespace = namespace;
       const idCol = $("#id-column").value.trim();
       if (idCol) mapping.id = idCol;
+      const epsg = $("#crs-epsg").value.trim();
+      if (epsg !== "") {
+        const n = Number(epsg);
+        mapping.crs = Number.isFinite(n) ? n : epsg;
+        mapping.epsg = mapping.crs;
+      }
       const literals = $$("#literal-options input[data-literal]:checked").map((el) => el.value);
       if (literals.length) mapping.geometryliterals = literals;
 
@@ -1806,6 +1817,7 @@ SELECT DISTINCT ?item ?itemLabel WHERE {
       clearForm();
       $("#datanamespace").value = "http://lod.squirrel.link/data/limes/";
       $("#id-column").value = "fid";
+      $("#crs-epsg").value = "4326";
       $("#class-uri").value = "http://archaeoinformatics.link/ontology#MilitaryCamp";
       classLabelsEl.innerHTML = langRowsHtml({ en: "Military Camp", de: "Militärcamp" });
       bindLangRemove(classLabelsEl);
@@ -1914,6 +1926,7 @@ SELECT DISTINCT ?item ?itemLabel WHERE {
       $("#datanamespace").value = "";
       $("#namespace").value = "";
       $("#id-column").value = "";
+      $("#crs-epsg").value = "";
       $("#class-uri").value = "";
       $("#class-definition").value = "";
       classLabelsEl.innerHTML = langRowsHtml({ en: "", de: "" });
@@ -1958,6 +1971,9 @@ SELECT DISTINCT ?item ?itemLabel WHERE {
       if (data.datanamespace) $("#datanamespace").value = data.datanamespace;
       if (data.namespace) $("#namespace").value = data.namespace;
       if (data.id) $("#id-column").value = data.id;
+      if (data.crs != null && data.crs !== "") $("#crs-epsg").value = String(data.crs);
+      else if (data.epsg != null && data.epsg !== "") $("#crs-epsg").value = String(data.epsg);
+      else if (data.EPSG != null && data.EPSG !== "") $("#crs-epsg").value = String(data.EPSG);
       if (Array.isArray(data.geometryliterals)) {
         data.geometryliterals.forEach((lit) => {
           const cb = $$(`#literal-options input[value="${lit}"]`)[0];
