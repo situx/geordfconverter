@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoRDFConverter Mapping Schema Editor</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --text-muted: #9aa8bc;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    header .subtitle {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.25rem;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-header h2 .badge {
+      font-size: 0.7rem;
+      background: var(--accent);
+      color: white;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card-body { padding: 1.25rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      header { padding: 1rem; }
+      main { padding: 1rem; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 550;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+      font-family: ui-monospace, "Cascadia Code", monospace;
+      font-size: 0.85rem;
+    }
+
+    .field { margin-bottom: 0.9rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { filter: brightness(1.1); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+
+    .btn-warning {
+      background: transparent;
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+    .btn-warning:hover { background: rgba(245, 158, 11, 0.15); }
+
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+    .btn-icon { padding: 0.35rem 0.5rem; }
+
+    .lang-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .lang-row {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      position: relative;
+    }
+
+    .item.collection-item {
+      border-left: 3px solid var(--warning);
+    }
+
+    .item.join-item {
+      border-left: 3px solid var(--success);
+    }
+
+    .item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .item-title .tag {
+      font-size: 0.65rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-collection { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .tag-join { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .tag-column { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+    }
+
+    .valuemap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .valuemap-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.5rem;
+      align-items: start;
+    }
+
+    .valuemap-labels {
+      grid-column: 1 / -1;
+      margin-left: 0.5rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--border);
+    }
+
+    /* Nested collection columns */
+    .nested-columns {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+    }
+
+    .nested-columns > .nested-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--warning);
+      margin-bottom: 0.6rem;
+    }
+
+    .nested-columns .item {
+      background: var(--surface);
+    }
+
+    /* Join columns list */
+    .join-cols-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .join-col-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.8rem;
+    }
+
+    .join-col-chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .join-add-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .join-add-row input { flex: 1; }
+
+    /* Literal options */
+    .literal-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+    }
+
+    .literal-options label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .literal-options input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+    }
+
+    /* Output panel */
+    #output-panel {
+      position: sticky;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: none;
+      z-index: 50;
+    }
+
+    #output-panel.visible { display: block; }
+
+    #json-output {
+      width: 100%;
+      min-height: 200px;
+      max-height: 360px;
+      font-family: ui-monospace, "Cascadia Code", monospace;
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      color: #a5f3fc;
+      resize: vertical;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--success);
+      color: white;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 550;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .section-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    details.advanced {
+      margin-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 550;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    details.advanced summary:hover { color: var(--text); }
+
+    .prop-select { max-width: 180px; }
+
+    .type-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    code {
+      background: var(--bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>GeoRDF<span>Converter</span> Mapping Editor</h1>
+      <p class="subtitle">Build a mapping schema for relational / GeoJSON → RDF conversion</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="btn-load-example">Load example</button>
+      <button type="button" class="btn btn-secondary" id="btn-import">Import JSON</button>
+      <button type="button" class="btn btn-primary" id="btn-generate">Generate JSON</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- General -->
+    <section class="card">
+      <div class="card-header">
+        <h2>General settings</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="field">
+            <label for="datanamespace">Data namespace</label>
+            <input type="text" id="datanamespace" placeholder="http://example.org/data/" />
+            <p class="hint">Namespace for data instances (subjects)</p>
+          </div>
+          <div class="field">
+            <label for="namespace">Vocabulary namespace (optional)</label>
+            <input type="text" id="namespace" placeholder="http://example.org/vocab/" />
+            <p class="hint">Used for auto-generated property URIs from column names</p>
+          </div>
+          <div class="field">
+            <label for="id-column">ID column</label>
+            <input type="text" id="id-column" placeholder="fid" />
+            <p class="hint">Column used as unique identifier. Leave empty for auto-detection.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Geometry literals -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Geometry literal formats</h2>
+      </div>
+      <div class="card-body">
+        <p class="section-note">
+          Select which GeoSPARQL / geometry literal formats to export.
+          WKT is the default when none are specified.
+        </p>
+        <div class="literal-options" id="literal-options">
+          <label><input type="checkbox" value="wkt" data-literal /> Well-Known Text (WKT)</label>
+          <label><input type="checkbox" value="wkb" data-literal /> Well-Known Binary (WKB)</label>
+          <label><input type="checkbox" value="geojson" data-literal /> GeoJSON</label>
+          <label><input type="checkbox" value="gml" data-literal /> GML</label>
+          <label><input type="checkbox" value="kml" data-literal /> KML</label>
+        </div>
+        <p class="hint" style="margin-top:0.75rem">
+          Stored in the mapping as <code>geometryliterals</code> (array of selected formats).
+        </p>
+      </div>
+    </section>
+
+    <!-- Main class -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Main class</h2>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label for="class-uri">Class URI</label>
+          <input type="text" id="class-uri" placeholder="http://example.org/ontology#MyClass" />
+        </div>
+        <div class="field">
+          <label>Labels</label>
+          <div class="lang-rows" id="class-labels"></div>
+          <button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem" id="btn-add-class-label">+ Add language</button>
+        </div>
+        <div class="field">
+          <label for="class-definition">Definition (optional)</label>
+          <textarea id="class-definition" placeholder="Optional textual definition of the class"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Additional class mappings -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Additional class mappings <span class="badge" id="classmap-count">0</span></h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-classmap">+ Add class mapping</button>
+      </div>
+      <div class="card-body">
+        <p class="section-note">Extra classes (e.g. Wikidata) linked to the main class / instances.</p>
+        <div class="item-list" id="classmappings-list"></div>
+        <div class="empty-state" id="classmappings-empty">No additional class mappings yet.</div>
+      </div>
+    </section>
+
+    <!-- Columns (regular + collections + joins) -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Column mappings <span class="badge" id="columns-count">0</span></h2>
+        <div class="type-tabs">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-column">+ Column</button>
+          <button type="button" class="btn btn-warning btn-sm" id="btn-add-collection">+ Collection</button>
+          <button type="button" class="btn btn-success btn-sm" id="btn-add-join">+ Join</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="section-note">
+          Map dataset columns to RDF properties.
+          Use <strong>Collection</strong> to group columns into a sub-entity,
+          and <strong>Join</strong> to concatenate multiple column values into one property.
+        </p>
+        <div class="item-list" id="columns-list"></div>
+        <div class="empty-state" id="columns-empty">No column mappings yet.</div>
+      </div>
+    </section>
+
+    <!-- Add columns -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Additional (static) columns <span class="badge" id="addcolumns-count">0</span></h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-addcolumn">+ Add static column</button>
+      </div>
+      <div class="card-body">
+        <p class="section-note">
+          Static values not present in the source dataset (e.g. a fixed comment).
+          Each entry needs a <strong>value</strong>.
+        </p>
+        <div class="item-list" id="addcolumns-list"></div>
+        <div class="empty-state" id="addcolumns-empty">No additional columns yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Output -->
+  <div id="output-panel">
+    <label for="json-output">Generated mapping JSON</label>
+    <textarea id="json-output" readonly></textarea>
+    <div class="output-actions">
+      <button type="button" class="btn btn-success" id="btn-copy">Copy to clipboard</button>
+      <button type="button" class="btn btn-primary" id="btn-download">Download .json</button>
+      <button type="button" class="btn btn-secondary" id="btn-hide-output">Hide</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <footer>
+    Mapping schema for
+    <a href="https://github.com/situx/geordfconverter" target="_blank" rel="noopener">geordfconverter</a>
+    · Static editor — works offline
+  </footer>
+
+  <input type="file" id="import-file" accept=".json,application/json" hidden />
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 9);
+    }
+
+    function toast(msg) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function escapeAttr(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
+    }
+
+    function langRowsHtml(initial = {}) {
+      const rows = Object.keys(initial).length ? Object.entries(initial) : [["en", ""]];
+      return rows
+        .map(
+          ([lang, label]) => `
+        <div class="lang-row">
+          <input type="text" class="lang-code" value="${escapeAttr(lang)}" placeholder="en" maxlength="8" />
+          <input type="text" class="lang-label" value="${escapeAttr(label)}" placeholder="Label" />
+          <button type="button" class="btn btn-danger btn-sm btn-icon btn-remove-lang" title="Remove">×</button>
+        </div>`
+        )
+        .join("");
+    }
+
+    function collectLabels(container) {
+      const out = {};
+      $$(".lang-row", container).forEach((row) => {
+        const code = $(".lang-code", row).value.trim();
+        const label = $(".lang-label", row).value.trim();
+        if (code && label) out[code] = label;
+      });
+      return out;
+    }
+
+    function bindLangRemove(container) {
+      container.addEventListener("click", (e) => {
+        if (e.target.classList.contains("btn-remove-lang")) {
+          const row = e.target.closest(".lang-row");
+          if ($$(".lang-row", container).length > 1) row.remove();
+        }
+      });
+    }
+
+    function addLangRow(container) {
+      const div = document.createElement("div");
+      div.className = "lang-row";
+      div.innerHTML = `
+        <input type="text" class="lang-code" value="" placeholder="en" maxlength="8" />
+        <input type="text" class="lang-label" value="" placeholder="Label" />
+        <button type="button" class="btn btn-danger btn-sm btn-icon btn-remove-lang" title="Remove">×</button>`;
+      container.appendChild(div);
+    }
+
+    // ---------- Class labels ----------
+    const classLabelsEl = $("#class-labels");
+    classLabelsEl.innerHTML = langRowsHtml({ en: "", de: "" });
+    bindLangRemove(classLabelsEl);
+
+    $("#btn-add-class-label").addEventListener("click", () => addLangRow(classLabelsEl));
+
+    // ---------- Class mappings ----------
+    const classMapList = $("#classmappings-list");
+    const classMapEmpty = $("#classmappings-empty");
+    const classMapCount = $("#classmap-count");
+
+    function updateClassMapUI() {
+      const items = $$(".item", classMapList);
+      classMapCount.textContent = items.length;
+      classMapEmpty.style.display = items.length ? "none" : "block";
+    }
+
+    function addClassMapping(data = {}) {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = `
+        <div class="item-header">
+          <span class="item-title">Class mapping</span>
+          <button type="button" class="btn btn-danger btn-sm btn-remove-item">Remove</button>
+        </div>
+        <div class="field">
+          <label>URI</label>
+          <input type="text" class="cm-uri" value="${escapeAttr(data.uri || "")}" placeholder="http://www.wikidata.org/entity/Q..." />
+        </div>
+        <div class="field">
+          <label>Labels</label>
+          <div class="lang-rows cm-labels">${langRowsHtml(data.labels || { en: "", de: "" })}</div>
+          <button type="button" class="btn btn-secondary btn-sm btn-add-lang" style="margin-top:0.4rem">+ Language</button>
+        </div>`;
+      classMapList.appendChild(item);
+      bindLangRemove($(".cm-labels", item));
+      $(".btn-add-lang", item).addEventListener("click", () => addLangRow($(".cm-labels", item)));
+      $(".btn-remove-item", item).addEventListener("click", () => {
+        item.remove();
+        updateClassMapUI();
+      });
+      updateClassMapUI();
+    }
+
+    $("#btn-add-classmap").addEventListener("click", () => addClassMapping());
+
+    // ---------- Columns (regular / collection / join) ----------
+    const columnsList = $("#columns-list");
+    const columnsEmpty = $("#columns-empty");
+    const columnsCount = $("#columns-count");
+
+    function updateColumnsUI() {
+      const items = $$(":scope > .item", columnsList);
+      columnsCount.textContent = items.length;
+      columnsEmpty.style.display = items.length ? "none" : "block";
+    }
+
+    // --- Value mapping helpers ---
+    function valueMappingHtml(valuemap = {}) {
+      const entries = Object.entries(valuemap);
+      const rows = entries
+        .map(([key, val]) => {
+          const uri = typeof val === "string" ? val : val.uri || "";
+          const labels = typeof val === "object" && val.labels ? val.labels : {};
+          return `
+            <div class="valuemap-row">
+              <input type="text" class="vm-key" value="${escapeAttr(key)}" placeholder="Source value" />
+              <input type="text" class="vm-uri" value="${escapeAttr(uri)}" placeholder="Target URI" />
+              <button type="button" class="btn btn-danger btn-sm btn-icon btn-remove-vm" title="Remove">×</button>
+              <div class="valuemap-labels">
+                <label style="font-size:0.75rem">Labels for this value (optional)</label>
+                <div class="lang-rows vm-labels">${langRowsHtml(labels)}</div>
+                <button type="button" class="btn btn-secondary btn-sm btn-add-vm-lang" style="margin-top:0.3rem">+ Language</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+      return `<div class="valuemap-list">${rows}</div>
+        <button type="button" class="btn btn-secondary btn-sm btn-add-valuemap">+ Value mapping</button>`;
+    }
+
+    function bindValueMapHandlers(scope) {
+      scope.addEventListener("click", (e) => {
+        if (e.target.classList.contains("btn-add-valuemap")) {
+          const list = $(".valuemap-list", e.target.closest("details") || scope);
+          if (!list) return;
+          const row = document.createElement("div");
+          row.className = "valuemap-row";
+          row.innerHTML = `
+            <input type="text" class="vm-key" value="" placeholder="Source value" />
+            <input type="text" class="vm-uri" value="" placeholder="Target URI" />
+            <button type="button" class="btn btn-danger btn-sm btn-icon btn-remove-vm" title="Remove">×</button>
+            <div class="valuemap-labels">
+              <label style="font-size:0.75rem">Labels for this value (optional)</label>
+              <div class="lang-rows vm-labels">${langRowsHtml({ en: "" })}</div>
+              <button type="button" class="btn btn-secondary btn-sm btn-add-vm-lang" style="margin-top:0.3rem">+ Language</button>
+            </div>`;
+          list.appendChild(row);
+          bindLangRemove($(".vm-labels", row));
+        }
+        if (e.target.classList.contains("btn-remove-vm")) {
+          e.target.closest(".valuemap-row").remove();
+        }
+        if (e.target.classList.contains("btn-add-vm-lang")) {
+          const box = $(".vm-labels", e.target.closest(".valuemap-labels"));
+          if (box) addLangRow(box);
+        }
+      });
+      $$(".vm-labels", scope).forEach(bindLangRemove);
+    }
+
+    function collectValueMapping(scope) {
+      const out = {};
+      $$(".valuemap-row", scope).forEach((row) => {
+        const key = $(".vm-key", row).value.trim();
+        const uri = $(".vm-uri", row).value.trim();
+        if (!key) return;
+        const labels = collectLabels($(".vm-labels", row));
+        if (Object.keys(labels).length) {
+          out[key] = { uri, labels };
+        } else if (uri) {
+          out[key] = { uri };
+        }
+      });
+      return Object.keys(out).length ? out : undefined;
+    }
+
+    // --- Shared column field HTML (used by regular + nested) ---
+    function columnFieldsHtml(data = {}, name = "") {
+      const prop = data.prop || "data";
+      return `
+        <div class="grid-2">
+          <div class="field">
+            <label>Column name (key)</label>
+            <input type="text" class="col-name" value="${escapeAttr(name)}" placeholder="column_name" />
+          </div>
+          <div class="field">
+            <label>Property role (prop)</label>
+            <select class="col-prop prop-select">
+              <option value="data" ${prop === "data" ? "selected" : ""}>data (DatatypeProperty)</option>
+              <option value="obj" ${prop === "obj" ? "selected" : ""}>obj (ObjectProperty)</option>
+              <option value="anno" ${prop === "anno" ? "selected" : ""}>anno (AnnotationProperty)</option>
+              <option value="subclass" ${prop === "subclass" ? "selected" : ""}>subclass (rdfs:subClassOf)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Property IRI (propiri)</label>
+            <input type="text" class="col-propiri" value="${escapeAttr(data.propiri || "")}" placeholder="http://www.w3.org/2000/01/rdf-schema#label" />
+          </div>
+          <div class="field">
+            <label>Range</label>
+            <input type="text" class="col-range" value="${escapeAttr(data.range || "")}" placeholder="xsd:string" />
+          </div>
+          <div class="field">
+            <label>Order</label>
+            <input type="number" class="col-order" value="${data.order != null ? data.order : ""}" placeholder="1" min="0" />
+          </div>
+          <div class="field">
+            <label>Prefix</label>
+            <input type="text" class="col-prefix" value="${escapeAttr(data.prefix || "")}" placeholder="optional prefix" />
+          </div>
+          <div class="field">
+            <label>Suffix</label>
+            <input type="text" class="col-suffix" value="${escapeAttr(data.suffix || "")}" placeholder="optional suffix" />
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" class="col-ignore" ${data.ignore ? "checked" : ""} />
+          <label style="margin:0">Ignore this column</label>
+        </div>
+        <div class="field" style="margin-top:0.75rem">
+          <label>Property labels (proplabels)</label>
+          <div class="lang-rows col-proplabels">${langRowsHtml(data.proplabels || {})}</div>
+          <button type="button" class="btn btn-secondary btn-sm btn-add-proplabel" style="margin-top:0.4rem">+ Language</button>
+        </div>
+        <details class="advanced">
+          <summary>Value mapping (valuemapping)</summary>
+          <div class="field" style="margin-top:0.75rem">
+            ${valueMappingHtml(data.valuemapping || {})}
+          </div>
+        </details>`;
+    }
+
+    function wireColumnItem(item) {
+      const propLabelBox = $(".col-proplabels", item);
+      if (propLabelBox) {
+        bindLangRemove(propLabelBox);
+        const btn = $(".btn-add-proplabel", item);
+        if (btn) btn.addEventListener("click", () => addLangRow(propLabelBox));
+      }
+      bindValueMapHandlers(item);
+      const removeBtn = $(".btn-remove-item", item);
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          item.remove();
+          updateColumnsUI();
+        });
+      }
+    }
+
+    function collectColumnData(item) {
+      const col = {};
+      const prop = $(".col-prop", item)?.value;
+      if (prop) col.prop = prop;
+      const propiri = $(".col-propiri", item)?.value.trim();
+      if (propiri) col.propiri = propiri;
+      const range = $(".col-range", item)?.value.trim();
+      if (range) col.range = range;
+      const order = $(".col-order", item)?.value;
+      if (order !== "" && order != null) col.order = Number(order);
+      const prefix = $(".col-prefix", item)?.value;
+      if (prefix) col.prefix = prefix;
+      const suffix = $(".col-suffix", item)?.value;
+      if (suffix) col.suffix = suffix;
+      if ($(".col-ignore", item)?.checked) col.ignore = true;
+      const proplabelsBox = $(".col-proplabels", item);
+      if (proplabelsBox) {
+        const proplabels = collectLabels(proplabelsBox);
+        if (Object.keys(proplabels).length) col.proplabels = proplabels;
+      }
+      const vm = collectValueMapping(item);
+      if (vm) col.valuemapping = vm;
+      return col;
+    }
+
+    // --- Regular column ---
+    function addColumn(data = {}, name = "", parentList = columnsList) {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.dataset.type = "column";
+      item.innerHTML = `
+        <div class="item-header">
+          <span class="item-title"><span class="tag tag-column">Column</span></span>
+          <button type="button" class="btn btn-danger btn-sm btn-remove-item">Remove</button>
+        </div>
+        ${columnFieldsHtml(data, name)}`;
+      parentList.appendChild(item);
+      wireColumnItem(item);
+      if (parentList === columnsList) updateColumnsUI();
+      return item;
+    }
+
+    // --- Collection (nested columns) ---
+    function addCollection(data = {}, name = "", parentList = columnsList, depth = 0) {
+      const item = document.createElement("div");
+      item.className = "item collection-item";
+      item.dataset.type = "collection";
+      item.dataset.depth = String(depth);
+      item.innerHTML = `
+        <div class="item-header">
+          <span class="item-title"><span class="tag tag-collection">Collection</span></span>
+          <button type="button" class="btn btn-danger btn-sm btn-remove-item">Remove</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Collection key (column name)</label>
+            <input type="text" class="col-name" value="${escapeAttr(name)}" placeholder="limesaddress" />
+          </div>
+          <div class="field">
+            <label>Property IRI (optional)</label>
+            <input type="text" class="col-propiri" value="${escapeAttr(data.propiri || "")}" placeholder="auto from key if empty" />
+          </div>
+        </div>
+        <div class="nested-columns">
+          <div class="nested-label">Nested columns in this collection</div>
+          <div class="item-list nested-list"></div>
+          <div style="display:flex;gap:0.4rem;margin-top:0.6rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary btn-sm btn-add-nested-col">+ Nested column</button>
+            ${depth < 2 ? `<button type="button" class="btn btn-warning btn-sm btn-add-nested-coll">+ Nested collection</button>` : ""}
+          </div>
+        </div>`;
+      parentList.appendChild(item);
+
+      const nestedList = $(".nested-list", item);
+
+      // Load existing nested columns
+      const nestedCols = data.columns || {};
+      Object.entries(nestedCols).forEach(([nName, nData]) => {
+        if (nData.collection) {
+          addCollection(nData, nName, nestedList, depth + 1);
+        } else {
+          addColumn(nData, nName, nestedList);
+        }
+      });
+
+      $(".btn-add-nested-col", item).addEventListener("click", () => {
+        addColumn({}, "", nestedList);
+      });
+
+      const nestCollBtn = $(".btn-add-nested-coll", item);
+      if (nestCollBtn) {
+        nestCollBtn.addEventListener("click", () => {
+          addCollection({}, "", nestedList, depth + 1);
+        });
+      }
+
+      $(".btn-remove-item", item).addEventListener("click", () => {
+        item.remove();
+        updateColumnsUI();
+      });
+
+      if (parentList === columnsList) updateColumnsUI();
+      return item;
+    }
+
+    // --- Join column ---
+    function addJoin(data = {}, name = "", parentList = columnsList) {
+      const item = document.createElement("div");
+      item.className = "item join-item";
+      item.dataset.type = "join";
+      const prop = data.prop || "data";
+      const joinCols = data.columns || [];
+      item.innerHTML = `
+        <div class="item-header">
+          <span class="item-title"><span class="tag tag-join">Join</span></span>
+          <button type="button" class="btn btn-danger btn-sm btn-remove-item">Remove</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Join key (virtual column name)</label>
+            <input type="text" class="col-name" value="${escapeAttr(name)}" placeholder="join_name_proj" />
+          </div>
+          <div class="field">
+            <label>Join character (separator)</label>
+            <input type="text" class="join-char" value="${escapeAttr(data.joinchar != null ? data.joinchar : " ")}" placeholder="---" />
+          </div>
+          <div class="field">
+            <label>Property role (prop)</label>
+            <select class="col-prop prop-select">
+              <option value="data" ${prop === "data" ? "selected" : ""}>data (DatatypeProperty)</option>
+              <option value="obj" ${prop === "obj" ? "selected" : ""}>obj (ObjectProperty)</option>
+              <option value="anno" ${prop === "anno" ? "selected" : ""}>anno (AnnotationProperty)</option>
+              <option value="subclass" ${prop === "subclass" ? "selected" : ""}>subclass (rdfs:subClassOf)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Property IRI (propiri)</label>
+            <input type="text" class="col-propiri" value="${escapeAttr(data.propiri || "")}" placeholder="http://www.example.org#myjoin" />
+          </div>
+          <div class="field">
+            <label>Range</label>
+            <input type="text" class="col-range" value="${escapeAttr(data.range || "")}" placeholder="xsd:string" />
+          </div>
+          <div class="field">
+            <label>Order</label>
+            <input type="number" class="col-order" value="${data.order != null ? data.order : ""}" placeholder="1" min="0" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:0.5rem">
+          <label>Columns to join</label>
+          <div class="join-cols-list">
+            ${joinCols.map((c) => `
+              <span class="join-col-chip" data-col="${escapeAttr(c)}">
+                ${escapeAttr(c)}
+                <button type="button" title="Remove">×</button>
+              </span>`).join("")}
+          </div>
+          <div class="join-add-row">
+            <input type="text" class="join-col-input" placeholder="Column name to add" />
+            <button type="button" class="btn btn-secondary btn-sm btn-add-join-col">Add</button>
+          </div>
+          <p class="hint">Joining works on string level. Source columns are kept unless ignored.</p>
+        </div>`;
+      parentList.appendChild(item);
+
+      const chipList = $(".join-cols-list", item);
+
+      chipList.addEventListener("click", (e) => {
+        if (e.target.tagName === "BUTTON") {
+          e.target.closest(".join-col-chip").remove();
+        }
+      });
+
+      $(".btn-add-join-col", item).addEventListener("click", () => {
+        const input = $(".join-col-input", item);
+        const val = input.value.trim();
+        if (!val) return;
+        // avoid duplicates
+        if ([...chipList.querySelectorAll(".join-col-chip")].some((c) => c.dataset.col === val)) {
+          input.value = "";
+          return;
+        }
+        const chip = document.createElement("span");
+        chip.className = "join-col-chip";
+        chip.dataset.col = val;
+        chip.innerHTML = `${escapeAttr(val)} <button type="button" title="Remove">×</button>`;
+        chipList.appendChild(chip);
+        input.value = "";
+      });
+
+      $(".join-col-input", item).addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $(".btn-add-join-col", item).click();
+        }
+      });
+
+      $(".btn-remove-item", item).addEventListener("click", () => {
+        item.remove();
+        updateColumnsUI();
+      });
+
+      if (parentList === columnsList) updateColumnsUI();
+      return item;
+    }
+
+    $("#btn-add-column").addEventListener("click", () => addColumn());
+    $("#btn-add-collection").addEventListener("click", () => addCollection());
+    $("#btn-add-join").addEventListener("click", () => addJoin());
+
+    // ---------- Add columns (static) ----------
+    const addColumnsList = $("#addcolumns-list");
+    const addColumnsEmpty = $("#addcolumns-empty");
+    const addColumnsCount = $("#addcolumns-count");
+
+    function updateAddColumnsUI() {
+      const items = $$(".item", addColumnsList);
+      addColumnsCount.textContent = items.length;
+      addColumnsEmpty.style.display = items.length ? "none" : "block";
+    }
+
+    function addAddColumn(data = {}, name = "") {
+      const item = document.createElement("div");
+      item.className = "item";
+      const prop = data.prop || "anno";
+      item.innerHTML = `
+        <div class="item-header">
+          <span class="item-title">Static column</span>
+          <button type="button" class="btn btn-danger btn-sm btn-remove-item">Remove</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Key / name</label>
+            <input type="text" class="ac-name" value="${escapeAttr(name)}" placeholder="comment_column" />
+          </div>
+          <div class="field">
+            <label>Property role (prop)</label>
+            <select class="ac-prop prop-select">
+              <option value="data" ${prop === "data" ? "selected" : ""}>data</option>
+              <option value="obj" ${prop === "obj" ? "selected" : ""}>obj</option>
+              <option value="anno" ${prop === "anno" ? "selected" : ""}>anno</option>
+              <option value="subclass" ${prop === "subclass" ? "selected" : ""}>subclass</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Property IRI</label>
+            <input type="text" class="ac-propiri" value="${escapeAttr(data.propiri || "")}" placeholder="http://www.w3.org/2000/01/rdf-schema#comment" />
+          </div>
+          <div class="field">
+            <label>Range</label>
+            <input type="text" class="ac-range" value="${escapeAttr(data.range || "")}" placeholder="xsd:string" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1">
+            <label>Value (required)</label>
+            <input type="text" class="ac-value" value="${escapeAttr(data.value || "")}" placeholder="Static value to emit" />
+          </div>
+        </div>`;
+      addColumnsList.appendChild(item);
+      $(".btn-remove-item", item).addEventListener("click", () => {
+        item.remove();
+        updateAddColumnsUI();
+      });
+      updateAddColumnsUI();
+    }
+
+    $("#btn-add-addcolumn").addEventListener("click", () => addAddColumn());
+
+    // ---------- Collect / Generate ----------
+    function collectColumnsFromList(listEl) {
+      const columns = {};
+      $$(":scope > .item", listEl).forEach((item) => {
+        const type = item.dataset.type;
+        const name = $(".col-name", item)?.value.trim();
+        if (!name) return;
+
+        if (type === "collection") {
+          const col = { collection: true };
+          const propiri = $(".col-propiri", item)?.value.trim();
+          if (propiri) col.propiri = propiri;
+          const nestedList = $(".nested-list", item);
+          if (nestedList) {
+            const nested = collectColumnsFromList(nestedList);
+            if (Object.keys(nested).length) col.columns = nested;
+          }
+          columns[name] = col;
+        } else if (type === "join") {
+          const col = { join: true };
+          const joinchar = $(".join-char", item)?.value;
+          if (joinchar != null && joinchar !== "") col.joinchar = joinchar;
+          const prop = $(".col-prop", item)?.value;
+          if (prop) col.prop = prop;
+          const propiri = $(".col-propiri", item)?.value.trim();
+          if (propiri) col.propiri = propiri;
+          const range = $(".col-range", item)?.value.trim();
+          if (range) col.range = range;
+          const order = $(".col-order", item)?.value;
+          if (order !== "" && order != null) col.order = Number(order);
+          const joinCols = [...item.querySelectorAll(".join-col-chip")].map((c) => c.dataset.col);
+          if (joinCols.length) col.columns = joinCols;
+          columns[name] = col;
+        } else {
+          // regular column
+          columns[name] = collectColumnData(item);
+        }
+      });
+      return columns;
+    }
+
+    function generateMapping() {
+      const mapping = {};
+
+      const datanamespace = $("#datanamespace").value.trim();
+      if (datanamespace) mapping.datanamespace = datanamespace;
+
+      const namespace = $("#namespace").value.trim();
+      if (namespace) mapping.namespace = namespace;
+
+      const idCol = $("#id-column").value.trim();
+      if (idCol) mapping.id = idCol;
+
+      // Geometry literals
+      const literals = $$("#literal-options input[data-literal]:checked").map((el) => el.value);
+      if (literals.length) mapping.geometryliterals = literals;
+
+      // Main class
+      const classUri = $("#class-uri").value.trim();
+      const classLabels = collectLabels(classLabelsEl);
+      const classDef = $("#class-definition").value.trim();
+      if (classUri || Object.keys(classLabels).length || classDef) {
+        mapping.class = {};
+        if (classUri) mapping.class.uri = classUri;
+        if (Object.keys(classLabels).length) mapping.class.labels = classLabels;
+        if (classDef) mapping.class.definition = classDef;
+      }
+
+      // Class mappings
+      const classmappings = [];
+      $$(".item", classMapList).forEach((item) => {
+        const uri = $(".cm-uri", item).value.trim();
+        const labels = collectLabels($(".cm-labels", item));
+        if (uri || Object.keys(labels).length) {
+          const cm = {};
+          if (uri) cm.uri = uri;
+          if (Object.keys(labels).length) cm.labels = labels;
+          classmappings.push(cm);
+        }
+      });
+      if (classmappings.length) mapping.classmappings = classmappings;
+
+      // Columns
+      const columns = collectColumnsFromList(columnsList);
+      if (Object.keys(columns).length) mapping.columns = columns;
+
+      // Add columns
+      const addcolumns = {};
+      $$(".item", addColumnsList).forEach((item) => {
+        const name = $(".ac-name", item).value.trim();
+        if (!name) return;
+        const col = {};
+        const prop = $(".ac-prop", item).value;
+        if (prop) col.prop = prop;
+        const propiri = $(".ac-propiri", item).value.trim();
+        if (propiri) col.propiri = propiri;
+        const range = $(".ac-range", item).value.trim();
+        if (range) col.range = range;
+        const value = $(".ac-value", item).value;
+        if (value !== "") col.value = value;
+        addcolumns[name] = col;
+      });
+      if (Object.keys(addcolumns).length) mapping.addcolumns = addcolumns;
+
+      return mapping;
+    }
+
+    function showOutput(obj) {
+      const json = JSON.stringify(obj, null, 4);
+      $("#json-output").value = json;
+      $("#output-panel").classList.add("visible");
+      $("#output-panel").scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    $("#btn-generate").addEventListener("click", () => {
+      showOutput(generateMapping());
+    });
+
+    $("#btn-copy").addEventListener("click", async () => {
+      const text = $("#json-output").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("Copied to clipboard");
+      } catch {
+        $("#json-output").select();
+        document.execCommand("copy");
+        toast("Copied to clipboard");
+      }
+    });
+
+    $("#btn-download").addEventListener("click", () => {
+      const text = $("#json-output").value;
+      const blob = new Blob([text], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mapping.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("Download started");
+    });
+
+    $("#btn-hide-output").addEventListener("click", () => {
+      $("#output-panel").classList.remove("visible");
+    });
+
+    // ---------- Load example ----------
+    $("#btn-load-example").addEventListener("click", () => {
+      if (!confirm("Load the Limes example mapping? This will replace current form values.")) return;
+      clearForm();
+      $("#datanamespace").value = "http://lod.squirrel.link/data/limes/";
+      $("#id-column").value = "fid";
+      $("#class-uri").value = "http://archaeoinformatics.link/ontology#MilitaryCamp";
+      classLabelsEl.innerHTML = langRowsHtml({ en: "Military Camp", de: "Militärcamp" });
+      bindLangRemove(classLabelsEl);
+
+      // Select WKT by default for example
+      const wktCb = $$('#literal-options input[value="wkt"]')[0];
+      if (wktCb) wktCb.checked = true;
+
+      addClassMapping({
+        uri: "http://www.wikidata.org/entity/Q88205",
+        labels: { en: "Castrum", de: "Kastell" },
+      });
+
+      addColumn({ prop: "obj", ignore: true }, "ID");
+
+      addColumn(
+        {
+          proplabels: { en: "label", de: "Label" },
+          prefix: "Kleinkastell ",
+          suffix: "!",
+          propiri: "http://www.w3.org/2000/01/rdf-schema#label",
+          range: "xsd:string",
+          prop: "anno",
+          order: 1,
+        },
+        "limesobject"
+      );
+
+      addColumn(
+        {
+          propiri: "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+          prop: "subclass",
+          order: 2,
+          valuemapping: {
+            Kleinkastell: {
+              uri: "http://www.wikidata.org/entity/Q89477",
+              labels: { en: "castellum", de: "Kleinkastell" },
+            },
+          },
+        },
+        "limescategory"
+      );
+
+      addColumn(
+        {
+          prop: "obj",
+          valuemapping: {
+            "Bad Homburg": {
+              uri: "http://www.wikidata.org/entity/Q4165",
+              labels: { de: "Bad Homburg", en: "Bad Homburg" },
+            },
+            Butzbach: {
+              uri: "http://www.wikidata.org/entity/Q569680",
+              labels: { de: "Butzbach", en: "Butzbach" },
+            },
+            Hungen: {
+              uri: "http://www.wikidata.org/entity/Q602629",
+              labels: { de: "Hungen", en: "Hungen" },
+            },
+            "Nieder-Weisel": {
+              uri: "http://www.wikidata.org/entity/Q989808",
+              labels: { de: "Nieder-Weisel", en: "Nieder-Weisel" },
+            },
+          },
+        },
+        "limestown"
+      );
+
+      // Example collection
+      addCollection(
+        {
+          collection: true,
+          columns: {
+            limescategory: {
+              propiri: "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+              prop: "data",
+            },
+            limestown: {
+              prop: "obj",
+              valuemapping: {
+                "Bad Homburg": { uri: "https://www.wikidata.org/entity/Q4165" },
+              },
+            },
+          },
+        },
+        "limesaddress"
+      );
+
+      // Example join
+      addJoin(
+        {
+          join: true,
+          joinchar: "---",
+          propiri: "http://www.example.org#myjoin",
+          prop: "data",
+          columns: ["limesobject", "limestown"],
+        },
+        "join_name_proj"
+      );
+
+      addAddColumn(
+        {
+          propiri: "http://www.w3.org/2000/01/rdf-schema#comment",
+          value: "This is a generic comment",
+          range: "xsd:string",
+          prop: "anno",
+        },
+        "limesobject"
+      );
+
+      toast("Example loaded");
+    });
+
+    function clearForm() {
+      $("#datanamespace").value = "";
+      $("#namespace").value = "";
+      $("#id-column").value = "";
+      $("#class-uri").value = "";
+      $("#class-definition").value = "";
+      classLabelsEl.innerHTML = langRowsHtml({ en: "", de: "" });
+      bindLangRemove(classLabelsEl);
+      $$("#literal-options input[data-literal]").forEach((cb) => (cb.checked = false));
+      classMapList.innerHTML = "";
+      columnsList.innerHTML = "";
+      addColumnsList.innerHTML = "";
+      updateClassMapUI();
+      updateColumnsUI();
+      updateAddColumnsUI();
+    }
+
+    // ---------- Import JSON ----------
+    $("#btn-import").addEventListener("click", () => $("#import-file").click());
+
+    $("#import-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          loadFromObject(data);
+          toast("Mapping imported");
+        } catch (err) {
+          alert("Invalid JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    function loadColumnsInto(listEl, columnsObj, depth = 0) {
+      if (!columnsObj) return;
+      Object.entries(columnsObj).forEach(([name, col]) => {
+        if (col.collection) {
+          addCollection(col, name, listEl, depth);
+        } else if (col.join) {
+          addJoin(col, name, listEl);
+        } else {
+          addColumn(col, name, listEl);
+        }
+      });
+    }
+
+    function loadFromObject(data) {
+      clearForm();
+      if (data.datanamespace) $("#datanamespace").value = data.datanamespace;
+      if (data.namespace) $("#namespace").value = data.namespace;
+      if (data.id) $("#id-column").value = data.id;
+
+      if (Array.isArray(data.geometryliterals)) {
+        data.geometryliterals.forEach((lit) => {
+          const cb = $$(`#literal-options input[value="${lit}"]`)[0];
+          if (cb) cb.checked = true;
+        });
+      }
+
+      if (data.class) {
+        if (data.class.uri) $("#class-uri").value = data.class.uri;
+        if (data.class.definition) $("#class-definition").value = data.class.definition;
+        if (data.class.labels) {
+          classLabelsEl.innerHTML = langRowsHtml(data.class.labels);
+          bindLangRemove(classLabelsEl);
+        }
+      }
+
+      (data.classmappings || []).forEach((cm) => addClassMapping(cm));
+
+      loadColumnsInto(columnsList, data.columns);
+
+      if (data.addcolumns) {
+        Object.entries(data.addcolumns).forEach(([name, col]) => addAddColumn(col, name));
+      }
+    }
+
+    // Initial empty state
+    updateClassMapUI();
+    updateColumnsUI();
+    updateAddColumnsUI();
+  </script>
+</body>
+</html>
